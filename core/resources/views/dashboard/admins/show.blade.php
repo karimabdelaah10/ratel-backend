@@ -21,7 +21,7 @@
       <div class="card-head"><h2>معلميه الحاليين</h2></div>
       @forelse($current as $row)
         <a class="row-link" href="{{ route('dashboard.teachers.show', $row->teacher) }}">
-          <span class="grow"><b>{{ $row->teacher->name }}</b><small>من {{ $row->starts_at->translatedFormat('j F Y') }} · {{ $row->teacher->country?->name_ar ?? 'من غير دولة' }}</small></span>
+          <span class="grow"><b>{{ $row->teacher->name }}</b><small>من {{ \App\Support\Bidi::ltr(\App\Support\Zone::date($row->starts_at)) }} · {{ $row->teacher->country?->name_ar ?? 'من غير دولة' }}</small></span>
           @include('dashboard.partials.status', ['status' => $row->teacher->status])
         </a>
       @empty

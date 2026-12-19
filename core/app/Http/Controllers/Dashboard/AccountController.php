@@ -17,7 +17,8 @@ class AccountController extends Controller
     public function suspend(Request $request, User $account, ChangeStatus $change): RedirectResponse
     {
         Gate::authorize('changeStatus', $account);
-        $change($account, $request->user(), UserStatus::Suspended);
+        $data = $request->validate(['reason' => ['nullable', 'string', 'max:500']], [], ['reason' => 'السبب']);
+        $change($account, $request->user(), UserStatus::Suspended, $data['reason'] ?? null);
 
         return back()->with('status', 'اتوقف الحساب: '.$account->name);
     }
@@ -36,7 +37,7 @@ class AccountController extends Controller
         Gate::authorize('resetPassword', $account);
         $password = $reset($account, $request->user());
 
-        $accounts = [['name' => $account->name, 'phone' => $account->country_code.' '.$account->phone, 'role' => 'الحساب']];
+        $accounts = [['name' => $account->name, 'phone' => $account->country_code.' '.$account->phone, 'role' => 'الحساب', 'number' => $account->student_number]];
         foreach ($account->children()->orderBy('users.id')->get() as $kid) {
             $accounts[] = ['name' => $kid->name, 'phone' => $account->country_code.' '.$account->phone, 'role' => 'طالب', 'number' => $kid->student_number];
         }

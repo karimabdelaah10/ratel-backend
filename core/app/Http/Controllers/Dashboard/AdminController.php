@@ -68,7 +68,7 @@ class AdminController extends Controller
         $countryCode = Phone::countryCode($request->validated('country_code'));
         $user = User::where('phone', Phone::normalize($request->validated('phone'), $countryCode))
             ->when($countryCode !== '', fn ($q) => $q->where('country_code', $countryCode))
-            ->whereNull('student_number')->where('status', UserStatus::Active)->first();
+            ->accountOwners()->where('status', UserStatus::Active)->first();
         if (! $user) {
             throw ValidationException::withMessages(['phone' => 'مفيش مستخدم مفعّل بالرقم ده.']);
         }

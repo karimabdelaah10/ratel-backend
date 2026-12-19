@@ -39,7 +39,7 @@ class AuthController extends Controller
 
         $query = User::where('phone', $phone)
             ->when($countryCode !== '', fn ($q) => $q->where('country_code', $countryCode));
-        $number ? $query->where('student_number', $number) : $query->whereNull('student_number');
+        $number ? $query->where('student_number', $number) : $query->accountOwners();
         $user = $query->where('status', '!=', UserStatus::Rejected)->latest('id')->first();
 
         $roles = $data['role'] === 'teacher'

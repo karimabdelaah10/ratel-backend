@@ -41,6 +41,8 @@ class SubmitStudentApplication
                 'country_id' => $data['owner']['country_id'],
                 'email' => $data['owner']['email'] ?? null,
                 'gender' => $data['self']['gender'] ?? null,
+                // every student has a number, the owner too when he studies himself; a guardian who does not study has none
+                'student_number' => $for !== 'child' ? Codes::studentNumber() : null,
                 'password' => $data['owner']['password'],
                 'status' => $status,
                 'created_by' => $createdBy?->id,

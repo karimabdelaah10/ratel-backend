@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Throwable;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -20,6 +21,24 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // dashboard forms only: the website (API) keeps the plain 422 message
+        $exceptions->render(function (\App\Exceptions\PhoneAlreadyTaken $e, Request $request) {
+            return $request->is('dashboard/*') && ! $request->expectsJson()
+                ? \App\Support\DuplicatePhoneReply::redirect($e, $request->user())
+                : null;
+        });
+        // «(وفي N أخطاء تانية)» with the right Arabic wording for N
+        $exceptions->respond(function ($response, Throwable $e) {
+            if ($e instanceof \Illuminate\Validation\ValidationException && $response instanceof \Illuminate\Http\JsonResponse) {
+                $data = $response->getData(true);
+                if (is_string($data['message'] ?? null)) {
+                    $data['message'] = \App\Support\ArabicCount::fixMessage($data['message']);
+                    $response->setData($data);
+                }
+            }
+
+            return $response;
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

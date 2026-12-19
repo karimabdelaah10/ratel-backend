@@ -45,7 +45,7 @@ class MoveMakeupHalaqa
             }
             $zone = Zone::of($council->teacher);
             if ($council->ends_at && $at->copy()->setTimezone($zone)->toDateString() > $council->ends_at->toDateString()) {
-                throw ValidationException::withMessages(['makeup_at' => 'مفيش مكان لحلقة تعويض بعد تاريخ نهاية المجلس ('.$council->ends_at->toDateString().').']);
+                throw ValidationException::withMessages(['makeup_at' => 'مفيش مكان لحلقة تعويض بعد تاريخ نهاية المجلس ('.\App\Support\Zone::date($council->ends_at).').']);
             }
 
             $clashes = $this->clashes($council->teacher_id, $at, ($makeup ?? $original)->duration_minutes, array_filter([$makeup?->id, $original?->id]));

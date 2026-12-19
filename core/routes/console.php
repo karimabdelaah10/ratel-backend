@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Users\BackfillStudentNumbers;
 use App\Actions\Halaqas\AlertUnreported;
 use App\Actions\Halaqas\AutoApproveReported;
 use App\Actions\Halaqas\EscalatePostponements;
@@ -31,6 +32,10 @@ Artisan::command('halaqas:escalate-postponements', function (EscalatePostponemen
 Artisan::command('halaqas:renewal-alerts', function (RenewalAlerts $job) {
     $this->info('alerted: '.$job());
 })->purpose('Tell the admins and the teacher a new batch is needed (2 halaqas left)');
+
+Artisan::command('students:backfill-numbers', function (BackfillStudentNumbers $job) {
+    $this->info('numbers given: '.$job());
+})->purpose('Give a student number to every student account that has none (safe to run again)');
 
 /*
  * Time zones (brief 098). The app and the database run in UTC. Each job names its zone:

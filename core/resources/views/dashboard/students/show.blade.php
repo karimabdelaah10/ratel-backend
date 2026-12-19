@@ -13,6 +13,7 @@
       @unless($owner->country_id)<div class="cn-warn-box" role="alert">لازم تحدد دولة صاحب الحساب</div>@endunless
       <dl class="kv">
         <dt>الموبايل</dt><dd dir="ltr" class="num">{{ $owner->country_code }} {{ $owner->phone }}</dd>
+        @if($owner->student_number)<dt>رقم الطالب</dt><dd class="num">{{ $owner->student_number }}</dd>@endif
         @if($owner->whatsapp)<dt>واتساب</dt><dd dir="ltr" class="num">{{ $owner->whatsapp }}</dd>@endif
         @if($owner->email)<dt>الإيميل</dt><dd dir="ltr">{{ $owner->email }}</dd>@endif
         <dt>الدولة</dt><dd>{{ $owner->country?->name_ar ?? '—' }}</dd>
@@ -31,7 +32,7 @@
           @include('dashboard.partials.status', ['status' => $kid->status])
           @can('changeStatus', $kid)
             @if($kid->status->value === 'active')
-              <form method="post" action="{{ route('dashboard.accounts.suspend', $kid) }}" onsubmit="return confirm('توقيف حساب {{ $kid->name }}؟')">@csrf<button class="btn ghost danger sm">توقيف</button></form>
+              @include('dashboard.partials.suspend-sheet', ['account' => $kid, 'small' => true])
             @elseif($kid->status->value === 'suspended')
               <form method="post" action="{{ route('dashboard.accounts.reactivate', $kid) }}">@csrf<button class="btn gold sm">تفعيل</button></form>
             @endif

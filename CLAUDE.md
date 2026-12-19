@@ -14,6 +14,7 @@ If something is unclear or does not fit the brief, stop and ask in the report. D
 On phones (below 1080px) every page follows the frontend's app shell, never a shrunk web page:
 sticky deep top bar + floating bottom tab bar + the "المزيد" full menu + bottom sheets instead of dialogs.
 Desktop (above 1080px): the sidebar.
+استثناء: صفحة الدخول وويزارد التقديم بيفتحوا كشاشة كاملة من غير شريط التابات، وفيهم زرار رجوع.
 Reference: `ratel-frontend/css/app.css` ("Phones"), `css/header.css` (`.tabbar`, `.mobile-menu`), `js/app.js`, `js/header.js`. Read it, do not edit it.
 
 ## Motion

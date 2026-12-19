@@ -22,7 +22,7 @@
   <div class="col">
     <section class="card">
       <div class="card-head"><h2>{{ $r->type->value === 'student' ? 'صاحب الحساب' : 'بيانات المعلم' }}</h2>
-        <span class="muted">اتقدّم {{ \App\Support\Zone::local($r->created_at, auth()->user())->translatedFormat('j F Y، g:i a') }}</span></div>
+        <span class="muted">اتقدّم {{ \App\Support\Bidi::ltr(\App\Support\Zone::show($r->created_at, auth()->user())) }}</span></div>
       <dl class="kv">
         <dt>الموبايل</dt><dd dir="ltr" class="num">{{ $u->country_code }} {{ $u->phone }}</dd>
         @if($u->whatsapp)<dt>واتساب</dt><dd dir="ltr" class="num">{{ $u->whatsapp }}</dd>@endif
@@ -123,7 +123,7 @@
           @endif
         </form>
       @else
-        <p>{{ $r->status->label() }} بواسطة <b>{{ $r->reviewer?->name }}</b><br><span class="muted">{{ $r->reviewed_at?->translatedFormat('j F Y، g:i a') }}</span></p>
+        <p>{{ $r->status->label() }} بواسطة <b>{{ $r->reviewer?->name }}</b><br><span class="muted">{{ \App\Support\Bidi::ltr(\App\Support\Zone::show($r->reviewed_at, auth()->user())) }}</span></p>
         @if($r->review_note)<p class="bio">{{ $r->review_note }}</p>@endif
       @endif
       @if($r->status->value === 'needs_info' && $r->review_note)

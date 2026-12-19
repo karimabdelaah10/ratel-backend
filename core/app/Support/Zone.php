@@ -39,12 +39,28 @@ class Zone
         return $at->setTimezone(self::of($viewer));
     }
 
-    /** «السبت 2026-12-19 18:00» */
+    /**
+     * The one readable date + time for people: «السبت 19 ديسمبر 2026 · 6:00 م».
+     * Latin digits, 12-hour clock with ص/م, in the viewer's zone. The year is always shown
+     * (some of these texts are stored, e.g. alert subjects, and are read later).
+     */
     public static function show(CarbonInterface|string|null $moment, ?User $viewer): string
     {
         $t = self::local($moment, $viewer);
 
-        return $t ? Labels::DAYS[$t->dayOfWeek].' '.$t->format('Y-m-d H:i') : '—';
+        return $t ? Labels::DAYS[$t->dayOfWeek].' '.self::date($t).' · '.self::clock($t) : '—';
+    }
+
+    /** a calendar date: «19 ديسمبر 2026» */
+    public static function date(?CarbonInterface $date): string
+    {
+        return $date ? $date->day.' '.Labels::MONTHS[$date->month].' '.$date->year : '—';
+    }
+
+    /** «6:00 م», «12:30 ص» */
+    private static function clock(CarbonInterface $t): string
+    {
+        return ($t->hour % 12 ?: 12).':'.$t->format('i').' '.($t->hour < 12 ? 'ص' : 'م');
     }
 
     /** API: «2026-12-19T16:00:00Z» */

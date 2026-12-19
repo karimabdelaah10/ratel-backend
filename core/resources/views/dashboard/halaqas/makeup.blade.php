@@ -18,7 +18,7 @@
       <dt>المعلم</dt><dd>{{ $teacher->name }}</dd>
       @if($original)<dt>الحلقة الأصلية</dt><dd class="num">{{ Bidi::ltr(Zone::show($original->scheduled_at, $teacher)) }}</dd>@endif
       <dt>ميعاد التعويض الحالي</dt><dd class="num">{{ Bidi::ltr($makeup ? Zone::show($makeup->scheduled_at, $teacher) : 'مفيش (بعد تاريخ نهاية المجلس)') }}</dd>
-      @if($halaqa->council->ends_at)<dt>نهاية المجلس</dt><dd class="num">{{ $halaqa->council->ends_at->toDateString() }}</dd>@endif
+      @if($halaqa->council->ends_at)<dt>نهاية المجلس</dt><dd class="num">{{ Bidi::ltr(Zone::date($halaqa->council->ends_at)) }}</dd>@endif
     </dl>
     <label class="field"><span>الميعاد الجديد <small class="muted">بتوقيت المعلم ({{ Zone::of($teacher) }})</small></span>
       <input type="datetime-local" name="makeup_at" value="{{ old('makeup_at') }}" required dir="ltr">

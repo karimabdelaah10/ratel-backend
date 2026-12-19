@@ -32,7 +32,7 @@
     var tl = gsap.timeline({ delay: .15, defaults: { ease: 'power3.out' } });
     groups.forEach(function (sel, i) {
       /* on phones the decision card is a bottom sheet: its own transform must not be touched */
-      var els = Array.prototype.filter.call(document.querySelectorAll(sel), function (el) { return !(phone.matches && (el.classList.contains('decision') || el.classList.contains('cred-sheet') || el.classList.contains('acct-sheet'))); });
+      var els = Array.prototype.filter.call(document.querySelectorAll(sel), function (el) { return !(phone.matches && (el.classList.contains('decision') || el.classList.contains('cred-sheet') || el.classList.contains('acct-sheet') || el.classList.contains('confirm-sheet'))); });
       if (!els.length) return;
       tl.from(els, { y: 16, autoAlpha: 0, duration: .55, stagger: Math.min(.06, .5 / els.length), clearProps: 'transform,opacity,visibility' }, i ? '<0.08' : 0);
     });
@@ -374,7 +374,102 @@
     sync();
   }
 
+  /* ---------- validation errors (brief 112): every error under its own field, one short summary on top ----------
+     The server puts all messages in the top flash (data-errors = {"owner.phone": ["..."]}). Here each one moves under the field
+     with that name («owner.phone» -> owner[phone]); what has no field (a rule of the whole page) stays in the flash. */
+  function formErrors() {
+    var flash = document.querySelector('.flash.err[data-errors]');
+    if (!flash) return;
+    var errs, links;
+    try { errs = JSON.parse(flash.dataset.errors); links = JSON.parse(flash.dataset.errorLinks || '{}'); } catch (e) { return; }
+    var first = null;
+
+    function find(key) {
+      var parts = key.split('.'), name = parts[0] + parts.slice(1).map(function (s) { return '[' + s + ']'; }).join('');
+      var list = document.querySelectorAll('[name="' + name + '"]');
+      if (!list.length && /\.\d+$/.test(key)) list = document.querySelectorAll('[name="' + name.replace(/\[\d+\]$/, '') + '[]"]');
+      if (!list.length) list = document.querySelectorAll('[name="' + name + '[]"]');
+      /* the same name in several forms (a list of decisions): the server already put the message in the right one */
+      return list.length === 1 ? list[0] : null;
+    }
+    function drop(key) {
+      flash.querySelectorAll('li[data-key="' + key + '"]').forEach(function (li) { li.remove(); });
+    }
+
+    Object.keys(errs).forEach(function (key) {
+      if (document.querySelector('.field-err[data-err="' + key + '"]')) { drop(key); return; }
+      var el = find(key);
+      if (!el || el.type === 'hidden') return;
+      var box = el.closest('.field') || el.closest('.choices, .chips') || el.parentElement;
+      if (box.querySelector('.field-err')) { el.classList.add('is-invalid'); if (!first) first = el; drop(key); return; }   /* the page already wrote it */
+      var msg = document.createElement('small');
+      msg.className = 'field-err'; msg.dataset.err = key;
+      msg.textContent = errs[key].join(' ');
+      if (links[key]) {
+        var a = document.createElement('a');
+        a.className = 'err-link'; a.href = links[key]; a.textContent = 'فتح الحساب';
+        msg.appendChild(document.createTextNode(' ')); msg.appendChild(a);
+      }
+      box.appendChild(msg);
+      el.classList.add('is-invalid'); el.setAttribute('aria-invalid', 'true');
+      if (!first) first = el;
+      drop(key);
+    });
+
+    var list = flash.querySelector('[data-err-list]');
+    if (list && !list.children.length) list.remove();
+    /* the first invalid field: in view and focused (on a phone's sheet that is closed it is not visible, so it is skipped) */
+    if (first && first.offsetParent !== null) {
+      try { first.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); first.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  /* ---------- «توقيف الحساب»: a confirm step, a centred card on desktop and a bottom sheet on phones ---------- */
+  function confirmSheets() {
+    var sheets = document.querySelectorAll('.confirm-sheet');
+    if (!sheets.length) return;
+    var scrim = document.createElement('div');
+    scrim.className = 'sheet-scrim'; document.body.appendChild(scrim);
+    var current = null;
+    function open(card) {
+      if (!card) return;
+      if (current) close();
+      current = card;
+      card.classList.add('is-open'); scrim.classList.add('is-on'); document.body.classList.add('decision-open');
+      card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); root.style.overflow = 'hidden'; haptic(10);
+      var ta = card.querySelector('textarea'); if (ta && !phone.matches) { try { ta.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    function close() {
+      if (!current) return;
+      current.classList.remove('is-open', 'is-dragging'); current.style.removeProperty('--drag');
+      current.removeAttribute('role'); current.removeAttribute('aria-modal');
+      current = null; scrim.classList.remove('is-on'); document.body.classList.remove('decision-open'); root.style.overflow = '';
+    }
+    document.querySelectorAll('[data-confirm-open]').forEach(function (b) {
+      b.addEventListener('click', function () { open(document.getElementById(b.dataset.confirmOpen)); });
+    });
+    scrim.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    sheets.forEach(function (card) {
+      card.querySelectorAll('[data-confirm-close]').forEach(function (x) { x.addEventListener('click', close); });
+      if (card.hasAttribute('data-open-on-load')) open(card);
+      var y0 = null, dy = 0;
+      [card.querySelector('.sheet-grab'), card.querySelector('.card-head')].forEach(function (h) {
+        if (!h) return;
+        h.addEventListener('pointerdown', function (e) {
+          if (!phone.matches || e.target.closest('button')) return;
+          y0 = e.clientY; dy = 0; card.classList.add('is-dragging'); h.setPointerCapture(e.pointerId);
+        });
+        h.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); card.style.setProperty('--drag', dy + 'px'); });
+        var end = function () { if (y0 === null) return; y0 = null; card.classList.remove('is-dragging'); if (dy > 90) close(); else card.style.removeProperty('--drag'); };
+        h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    formErrors();
+    confirmSheets();
     recordForm();
     councilForm();
     copyButtons();

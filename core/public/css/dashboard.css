@@ -660,3 +660,32 @@ a.stat:not(.accent):hover { transform: translateY(-2px); }
 @media (max-width: 1080px) {
   .field .ph-control input, .field .ph-control select { font-size: 16px; min-height: 48px; }
 }
+
+/* =========================================================
+   Brief 112: errors under each field, and the «توقيف الحساب» confirm step
+   ========================================================= */
+.field input.is-invalid, .field select.is-invalid, .field textarea.is-invalid, .card textarea.is-invalid { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(178, 58, 58, .12); }
+.flash .err-list { margin: 6px 0 0; padding-inline-start: 20px; font-weight: 500; }
+.err-link { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.btn.danger-solid { background: var(--bad); border-color: var(--bad); color: #fff; }
+.confirm-impact { margin: 0 0 14px; }
+.confirm-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.confirm-sheet .sheet-grab { display: none; }
+/* desktop: a centred card over the scrim */
+.card.confirm-sheet, .card.confirm-sheet.has-symbols { position: fixed; z-index: 81; top: 50%; left: 50%; width: min(460px, calc(100vw - 32px)); max-height: 90vh; overflow-y: auto;
+  margin: 0; transform: translate(-50%, -46%); opacity: 0; visibility: hidden; transition: transform .3s ease, opacity .3s ease, visibility 0s .3s; }
+.card.confirm-sheet.is-open { transform: translate(-50%, -50%); opacity: 1; visibility: visible; transition: transform .3s ease, opacity .3s ease, visibility 0s; }
+.confirm-sheet .sheet-close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--cream); color: var(--deep); }
+@media (max-width: 1080px) {
+  /* phones: the same bottom sheet as the decision sheet */
+  .card.confirm-sheet, .card.confirm-sheet.has-symbols { top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 92svh; border: 0; border-radius: 28px 28px 0 0;
+    padding: 0 20px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .4); opacity: 1; transform: translateY(105%);
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1), visibility 0s .45s; overscroll-behavior: contain; }
+  .card.confirm-sheet.is-open { transform: translateY(var(--drag, 0px)); transition: transform .45s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+  .card.confirm-sheet.is-dragging { transition: none; }
+  .confirm-sheet .sheet-grab { display: block; width: 44px; height: 5px; margin: 10px auto 6px; border-radius: 99px; background: rgba(24, 40, 58, .22); touch-action: none; }
+  .confirm-sheet .card-head { touch-action: none; }
+  .confirm-sheet .btn { min-height: 52px; flex: 1; }
+  .confirm-sheet textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .card.confirm-sheet { transition: none !important; } }

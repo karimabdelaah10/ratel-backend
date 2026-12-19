@@ -29,7 +29,7 @@ class StudentController extends Controller
         $families = Visibility::families($actor)
             ->with(['country', 'roles', 'children' => fn ($c) => $c->whereIn('users.id', clone $mine)->orderBy('users.id')])
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x
-                ->where('users.name', 'like', "%$q%")->orWhere('users.phone', 'like', '%'.Phone::searchTerm($q).'%')
+                ->where('users.name', 'like', "%$q%")->orWhere('users.student_number', 'like', "%$q%")->orWhere('users.phone', 'like', '%'.Phone::searchTerm($q).'%')
                 // a self-join: inside it the children's table is aliased, so use the relation's own qualified columns
                 ->orWhereHas('children', fn ($c) => $c->where(fn ($k) => $k
                     ->where($c->qualifyColumn('name'), 'like', "%$q%")
@@ -66,7 +66,7 @@ class StudentController extends Controller
             'for' => $data['for'], 'reference' => $application->reference, 'children' => $children->pluck('student_number')->all(),
         ]);
 
-        $accounts = [['name' => $owner->name, 'phone' => $owner->country_code.' '.$owner->phone, 'role' => $data['for'] === 'child' ? 'ولي أمر' : 'صاحب الحساب']];
+        $accounts = [['name' => $owner->name, 'phone' => $owner->country_code.' '.$owner->phone, 'role' => $data['for'] === 'child' ? 'ولي أمر' : 'صاحب الحساب', 'number' => $owner->student_number]];
         foreach ($children as $kid) {
             $accounts[] = ['name' => $kid->name, 'phone' => $owner->country_code.' '.$owner->phone, 'role' => 'طالب', 'number' => $kid->student_number];
         }

@@ -86,6 +86,6 @@ class UserPolicy
      */
     public function resetPassword(User $actor, User $target): bool
     {
-        return $target->student_number === null && $this->changeStatus($actor, $target);
+        return ! $target->isChild() && $this->changeStatus($actor, $target);
     }
 }

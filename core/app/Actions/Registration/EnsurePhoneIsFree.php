@@ -3,9 +3,9 @@
 namespace App\Actions\Registration;
 
 use App\Enums\UserStatus;
+use App\Exceptions\PhoneAlreadyTaken;
 use App\Models\User;
 use App\Support\Phone;
-use Illuminate\Validation\ValidationException;
 
 class EnsurePhoneIsFree
 {
@@ -15,14 +15,12 @@ class EnsurePhoneIsFree
         $code = Phone::countryCode($countryCode);
         $taken = User::where('phone', $phone)
             ->when($code !== '', fn ($q) => $q->where('country_code', $code))
-            ->whereNull('student_number')
+            ->accountOwners()
             ->where('status', '!=', UserStatus::Rejected)
-            ->exists();
+            ->first();
 
         if ($taken) {
-            throw ValidationException::withMessages([
-                $field => 'رقم الموبايل ده مسجّل قبل كده. سجّل دخول، أو استخدم رقم تاني.',
-            ]);
+            throw PhoneAlreadyTaken::for($field, $taken);
         }
     }
 }

@@ -14,7 +14,7 @@ class ChangeAdminRole
     /** an existing active user becomes an admin */
     public function promote(User $user, User $by): User
     {
-        if (! $user->isActive() || $user->student_number !== null || $user->isSuperAdmin() || $user->isAdmin()) {
+        if (! $user->isActive() || $user->isChild() || $user->isSuperAdmin() || $user->isAdmin()) {
             throw ValidationException::withMessages(['phone' => 'المستخدم ده مينفعش يبقى أدمن (لازم يكون حساب مفعّل وليس أدمن بالفعل).']);
         }
 

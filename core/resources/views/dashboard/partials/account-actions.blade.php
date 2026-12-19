@@ -2,8 +2,7 @@
 @if($canStatus || $canReset)
   <div class="acct-actions">
     @if($canStatus && $account->status->value === 'active')
-      <form method="post" action="{{ route('dashboard.accounts.suspend', $account) }}" onsubmit="return confirm('توقيف حساب {{ $account->name }}؟ مش هيعرف يسجّل دخول.')">@csrf
-        <button class="btn ghost danger">توقيف الحساب</button></form>
+      @include('dashboard.partials.suspend-sheet', ['account' => $account])
     @elseif($canStatus && $account->status->value === 'suspended')
       <form method="post" action="{{ route('dashboard.accounts.reactivate', $account) }}">@csrf
         <button class="btn gold">إعادة تفعيل الحساب</button></form>

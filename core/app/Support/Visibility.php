@@ -60,11 +60,11 @@ class Visibility
         return $q->where(fn ($w) => $w->whereIn('users.id', $inMyCouncils)->orWhereNotIn('users.id', $inAnyCouncil));
     }
 
-    /** account owners (student_number is null) that have at least one visible student in their family */
+    /** account owners (not child accounts) that have at least one visible student in their family */
     public static function families(User $actor): Builder
     {
         $q = User::query()
-            ->whereNull('users.student_number')
+            ->accountOwners()
             ->where('users.status', '!=', UserStatus::Rejected->value)
             ->whereHas('roles', fn ($r) => $r->whereIn('name', [Role::Student->value, Role::Guardian->value]));
         if ($actor->isSuperAdmin()) {

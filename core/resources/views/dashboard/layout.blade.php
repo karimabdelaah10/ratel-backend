@@ -95,7 +95,26 @@
         <div class="top-end">@yield('actions')</div>
       </header>
       @if(session('status'))<div class="flash ok">{{ session('status') }}</div>@endif
-      @if($errors->any())<div @class(['flash', 'err', 'in-sheet' => $__env->hasSection('errors_in_sheet')])>{{ $errors->first() }}</div>@endif
+      {{-- every error: one short summary here, and each one under its own field (dashboard.js moves it; without JS the list stays here) --}}
+      @if($errors->any())
+        @php
+          $errorCount = collect($errors->messages())->flatten()->count();
+          $errorLinks = session('error_links', []);
+          $errorLink = fn ($key) => isset($errorLinks[$key]) ? new \Illuminate\Support\HtmlString(' <a class="err-link" href="'.e($errorLinks[$key]).'">فتح الحساب</a>') : '';
+        @endphp
+        <div @class(['flash', 'err', 'in-sheet' => $__env->hasSection('errors_in_sheet')]) data-errors="{{ json_encode($errors->messages(), JSON_UNESCAPED_UNICODE) }}" data-error-links="{{ json_encode($errorLinks) }}" role="alert">
+          @if($errorCount === 1)
+            {{ $errors->first() }}{{ $errorLink(array_key_first($errors->messages())) }}
+          @else
+            <b>فيه <span class="num">{{ $errorCount }}</span> حاجات محتاجة تتصلح</b>
+            <ul class="err-list" data-err-list>
+              @foreach($errors->messages() as $key => $messages)
+                @foreach($messages as $message)<li data-key="{{ $key }}">{{ $message }}{{ $errorLink($key) }}</li>@endforeach
+              @endforeach
+            </ul>
+          @endif
+        </div>
+      @endif
       <main>@yield('content')</main>
     </div>
   </div>
@@ -135,6 +154,7 @@
       </form>
     </div>
   </div>
+  @stack('sheets')
 @else
   @yield('content')
 @endauth

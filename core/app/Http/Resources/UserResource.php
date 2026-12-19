@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * The account as the API shows it (login, /auth/me, refresh).
  * - everyone: country, joined_at, email
- * - student / guardian: is_child (a child account = one with a student number), age (only when a birth date is stored)
+ * - student / guardian: is_child (a child account = one that belongs to a guardian; every student has a student_number), age (only when a birth date is stored)
  * - teacher: `teacher` = what was written in his approved application (bio, riwayat, years, memorized juz, teaches,
  *   availability), whether an ijazah file was uploaded, and his responsible admin (name only).
  *   A teacher the dashboard created has no application, so those fields are null.
@@ -39,7 +39,7 @@ class UserResource extends JsonResource
                 'code' => $this->country->iso2,
             ] : null,
             'joined_at' => Zone::iso($this->created_at),
-            'is_child' => $this->student_number !== null,
+            'is_child' => $this->isChild(),
             $this->mergeWhen($this->birth_date !== null, fn () => ['age' => $this->birth_date->age]),
             $this->mergeWhen($isTeacher, fn () => ['teacher' => $this->teacherProfile()]),
             'children' => UserResource::collection($this->whenLoaded('children')),

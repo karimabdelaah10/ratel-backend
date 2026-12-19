@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Enums\Role;
 use App\Enums\UserStatus;
 use App\Support\Phone;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -79,6 +81,21 @@ class User extends Authenticatable implements JWTSubject
     public function guardians(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'guardian_student', 'student_id', 'guardian_id')->withTimestamps();
+    }
+
+    /**
+     * Account owners: everyone who is not a child account. A child shares the owner's phone (it is a row in
+     * guardian_student). Every student has a student number now, so the number no longer tells owner from child.
+     */
+    public function scopeAccountOwners(Builder $query): void
+    {
+        $query->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('guardian_student')->whereColumn('guardian_student.student_id', 'users.id'));
+    }
+
+    /** a child account: signs in on the family phone with its student number */
+    public function isChild(): bool
+    {
+        return $this->relationLoaded('guardians') ? $this->guardians->isNotEmpty() : $this->guardians()->exists();
     }
 
     public function country(): BelongsTo

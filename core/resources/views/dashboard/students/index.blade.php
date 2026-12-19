@@ -16,6 +16,7 @@
       <span class="grow"><b>{{ $f->name }}</b>
         <small><span dir="ltr" class="num">{{ $f->country_code }} {{ $f->phone }}</span>
           · {{ $f->roles->pluck('name')->contains('student') ? ($f->children->isNotEmpty() ? 'بيدرس هو وأطفاله' : 'بيدرس') : 'ولي أمر' }}</small></span>
+      @if($f->student_number)<span class="tag">رقم الطالب <b class="num">{{ $f->student_number }}</b></span>@endif
       @include('dashboard.partials.status', ['status' => $f->status])
     </a>
     @foreach($f->children as $kid)

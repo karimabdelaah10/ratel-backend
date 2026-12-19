@@ -82,9 +82,12 @@
         </div>
         <form method="post" action="{{ route('dashboard.postponements.decide', $r) }}" class="h-decide">
           @csrf
+          <input type="hidden" name="_for" value="{{ $r->id }}">
           @if($individual)
+            @php $mine = (int) old('_for') === $r->id; @endphp
             <label class="field"><span>الموعد الجديد <small class="muted">لو هتقبل</small></span>
-              <input type="datetime-local" name="new_scheduled_at" dir="ltr"></label>
+              <input type="datetime-local" name="new_scheduled_at" dir="ltr" value="{{ $mine ? old('new_scheduled_at') : '' }}" @class(['is-invalid' => $mine && $errors->has('new_scheduled_at')])>
+              @if($mine)@error('new_scheduled_at')<small class="field-err" data-err="new_scheduled_at">{{ $message }}</small>@enderror @endif</label>
           @else
             <p class="muted small">مجلس جماعي: لو اتقبل الطالب بيتسجل «معتذر» من غير تعويض.</p>
           @endif

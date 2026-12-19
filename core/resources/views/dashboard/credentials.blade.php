@@ -27,8 +27,8 @@
       @if(! empty($a['number']))<span class="tag">رقم الطالب <b class="num">{{ $a['number'] }}</b></span>@endif
     </div>
   @endforeach
-  @if($accounts && collect($accounts)->contains(fn ($a) => ! empty($a['number'])))
-    <p class="muted small">الطالب بيسجّل دخول بموبايل الأسرة + رقم الطالب + كلمة المرور.</p>
+  @if(($family ?? false) && collect($accounts)->contains(fn ($a) => ! empty($a['number'])))
+    <p class="muted small">الطفل بيسجّل دخول بموبايل الأسرة + رقم الطالب + كلمة المرور. صاحب الحساب بالموبايل وكلمة المرور بس.</p>
   @endif
 </section>
 @endsection

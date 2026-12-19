@@ -10,7 +10,8 @@ use Illuminate\Validation\ValidationException;
 /** suspend an active account, or reactivate a suspended one (pending and rejected go through applications) */
 class ChangeStatus
 {
-    public function __invoke(User $target, User $by, UserStatus $to): User
+    /** @param  ?string  $reason  optional, kept in the audit log with the change */
+    public function __invoke(User $target, User $by, UserStatus $to, ?string $reason = null): User
     {
         $from = $target->status;
         $allowed = ($to === UserStatus::Suspended && $from === UserStatus::Active)
@@ -21,7 +22,7 @@ class ChangeStatus
 
         $target->update(['status' => $to]);
         AuditLog::record($by, $to === UserStatus::Suspended ? 'user.suspended' : 'user.reactivated', $target,
-            ['status' => $from->value], ['status' => $to->value]);
+            ['status' => $from->value], ['status' => $to->value] + (filled($reason) ? ['reason' => trim($reason)] : []));
 
         return $target;
     }

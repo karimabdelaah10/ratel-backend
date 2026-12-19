@@ -7,6 +7,7 @@
 @section('content')
 @php
   use App\Support\Zone;
+  use App\Support\Bidi;
   $slots = old('slots', $council->weekly_slots);
 @endphp
 <div class="detail">
@@ -16,8 +17,8 @@
       <dl class="kv">
         <dt>المعلم</dt><dd><a class="link" href="{{ route('dashboard.teachers.show', $council->teacher) }}">{{ $council->teacher->name }}</a></dd>
         <dt>النوع</dt><dd>{{ $council->type->label() }}</dd>
-        <dt>تاريخ البداية</dt><dd class="num">{{ $council->starts_at->toDateString() }}</dd>
-        @if($council->ends_at)<dt>تاريخ النهاية</dt><dd class="num">{{ $council->ends_at->toDateString() }}</dd>@endif
+        <dt>تاريخ البداية</dt><dd class="num">{{ Bidi::ltr(Zone::date($council->starts_at)) }}</dd>
+        @if($council->ends_at)<dt>تاريخ النهاية</dt><dd class="num">{{ Bidi::ltr(Zone::date($council->ends_at)) }}</dd>@endif
         <dt>توقيت المعلم</dt><dd dir="ltr" class="num">{{ Zone::of($council->teacher) }}</dd>
         <dt>اتعمل بواسطة</dt><dd>{{ $council->creator?->name ?? '—' }}</dd>
         <dt>الدفعة الحالية</dt>
