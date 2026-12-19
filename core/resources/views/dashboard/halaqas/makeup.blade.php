@@ -1,6 +1,7 @@
 @extends('dashboard.layout')
 @php
   use App\Support\Zone;
+  use App\Support\Bidi;
   $teacher = $halaqa->council->teacher;
   $makeup = $halaqa->is_makeup ? $halaqa : $halaqa->makeup;
   $original = $halaqa->is_makeup ? $halaqa->makeupOf : $halaqa;
@@ -15,8 +16,8 @@
     <div class="card-head"><h2>{{ $halaqa->council->displayName() }}</h2></div>
     <dl class="kv">
       <dt>المعلم</dt><dd>{{ $teacher->name }}</dd>
-      @if($original)<dt>الحلقة الأصلية</dt><dd class="num">{{ Zone::show($original->scheduled_at, $teacher) }}</dd>@endif
-      <dt>ميعاد التعويض الحالي</dt><dd class="num">{{ $makeup ? Zone::show($makeup->scheduled_at, $teacher) : 'مفيش (بعد تاريخ نهاية المجلس)' }}</dd>
+      @if($original)<dt>الحلقة الأصلية</dt><dd class="num">{{ Bidi::ltr(Zone::show($original->scheduled_at, $teacher)) }}</dd>@endif
+      <dt>ميعاد التعويض الحالي</dt><dd class="num">{{ Bidi::ltr($makeup ? Zone::show($makeup->scheduled_at, $teacher) : 'مفيش (بعد تاريخ نهاية المجلس)') }}</dd>
       @if($halaqa->council->ends_at)<dt>نهاية المجلس</dt><dd class="num">{{ $halaqa->council->ends_at->toDateString() }}</dd>@endif
     </dl>
     <label class="field"><span>الميعاد الجديد <small class="muted">بتوقيت المعلم ({{ Zone::of($teacher) }})</small></span>

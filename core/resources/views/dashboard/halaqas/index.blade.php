@@ -2,7 +2,7 @@
 @section('title', 'الحلقات')
 @section('heading', 'الحلقات')
 @section('content')
-@php use App\Support\Zone; @endphp
+@php use App\Support\Zone; use App\Support\Bidi; @endphp
 <div class="filters">
   <div class="seg" role="tablist">
     @foreach($tabs as $k => $label)
@@ -24,7 +24,7 @@
         <label class="h-check"><input type="checkbox" name="ids[]" value="{{ $h->id }}" form="bulk" @disabled($why)><span class="sr">اختيار</span></label>
         <div class="grow">
           <b>{{ $h->council->displayName() }}</b>
-          <small>{{ $h->council->teacher->name }} · <span class="num">{{ Zone::show($h->scheduled_at, $viewer) }}</span> · <span class="num">{{ $h->duration_minutes }}</span> دقيقة</small>
+          <small>{{ $h->council->teacher->name }} · <span class="num">{{ Bidi::ltr(Zone::show($h->scheduled_at, $viewer)) }}</span> · <span class="num">{{ $h->duration_minutes }}</span> دقيقة</small>
           <small>
             @include('dashboard.partials.status', ['status' => $h->status])
             @foreach($h->attendances as $a)<span class="pill st-{{ $a->status->value }}">{{ $a->status->label() }}</span>@endforeach
@@ -55,7 +55,7 @@
       <div class="h-row">
         <div class="grow">
           <b>{{ $h->council->displayName() }}</b>
-          <small>{{ $h->council->teacher->name }} · <span class="num">{{ Zone::show($h->scheduled_at, $viewer) }}</span> · <span class="num">{{ $h->duration_minutes }}</span> دقيقة</small>
+          <small>{{ $h->council->teacher->name }} · <span class="num">{{ Bidi::ltr(Zone::show($h->scheduled_at, $viewer)) }}</span> · <span class="num">{{ $h->duration_minutes }}</span> دقيقة</small>
         </div>
         <div class="h-actions">
           <a class="btn gold sm" href="{{ route('dashboard.halaqas.record', $h) }}">سجّل الحلقة</a>
@@ -75,7 +75,7 @@
       <div class="h-row h-req">
         <div class="grow">
           <b>{{ $r->student->name }} <small class="muted">· {{ $r->halaqa->council->displayName() }}</small></b>
-          <small>{{ $r->halaqa->council->teacher->name }} · حلقة <span class="num">{{ Zone::show($r->halaqa->scheduled_at, $viewer) }}</span>
+          <small>{{ $r->halaqa->council->teacher->name }} · حلقة <span class="num">{{ Bidi::ltr(Zone::show($r->halaqa->scheduled_at, $viewer)) }}</span>
             @if($r->halaqa->scheduled_at->isPast())<span class="pill st-absent">الحلقة بدأت</span>@endif
             @if($r->escalated_at)<span class="pill st-postponed">اتصعّد للأدمن</span>@endif</small>
           <small class="h-reason">«{{ $r->reason }}»</small>

@@ -1,5 +1,5 @@
 @extends('dashboard.layout')
-@php use App\Support\TeacherAccount; use App\Support\Zone; @endphp
+@php use App\Support\TeacherAccount; use App\Support\Zone; use App\Support\Bidi; @endphp
 @section('title', 'حسابات المعلمين')
 @section('heading', 'حسابات المعلمين')
 @section('content')
@@ -28,7 +28,7 @@
         <td class="c-hide num">{{ $t->country?->currency_code ?? '—' }}</td>
         <td class="c-sub num @if((float) $t->current_balance < 0) money-neg @endif">{{ $mixed ? 'أكتر من عملة' : TeacherAccount::money($t->current_balance, $cur) }}</td>
         <td class="c-hide num">{{ round((float) $t->current_minutes / 60, 2) }} ساعة</td>
-        <td class="c-hide num">{{ $t->last_settled_at ? Zone::show($t->last_settled_at, $viewer) : '—' }}</td>
+        <td class="c-hide num">{{ Bidi::ltr($t->last_settled_at ? Zone::show($t->last_settled_at, $viewer) : '—') }}</td>
         <td class="c-end num">{{ (float) $t->due_amount > 0 ? TeacherAccount::money($t->due_amount, $t->due_currency) : '—' }}</td>
       </tr>
     @empty

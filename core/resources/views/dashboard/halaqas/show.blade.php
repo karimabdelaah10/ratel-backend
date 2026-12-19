@@ -1,6 +1,7 @@
 @extends('dashboard.layout')
 @php
   use App\Support\Zone;
+  use App\Support\Bidi;
   use App\Enums\HalaqaStatus;
   $notHeld = $halaqa->status === HalaqaStatus::NotHeld;
   $makeup = $halaqa->makeup;
@@ -13,17 +14,17 @@
   <div class="card-head"><h2>{{ $halaqa->council->displayName() }}</h2> @include('dashboard.partials.status', ['status' => $halaqa->status])</div>
   <dl class="kv">
     <dt>المعلم</dt><dd>{{ $halaqa->council->teacher->name }}</dd>
-    <dt>الموعد</dt><dd class="num">{{ Zone::show($halaqa->scheduled_at, $viewer) }} <small class="muted" dir="ltr">({{ Zone::of($viewer) }})</small></dd>
+    <dt>الموعد</dt><dd class="num">{{ Bidi::ltr(Zone::show($halaqa->scheduled_at, $viewer)) }} <small class="muted" dir="ltr">({{ Zone::of($viewer) }})</small></dd>
     <dt>المدة</dt><dd class="num">{{ $halaqa->duration_minutes }} دقيقة</dd>
     @if($halaqa->batch_id)<dt>الدفعة</dt><dd class="num">#{{ $halaqa->batch_id }}</dd>@endif
     @if($halaqa->is_makeup && $halaqa->makeupOf)
-      <dt>تعويض عن</dt><dd><a class="num" href="{{ route('dashboard.halaqas.show', $halaqa->makeupOf) }}">{{ Zone::show($halaqa->makeupOf->scheduled_at, $viewer) }}</a></dd>
+      <dt>تعويض عن</dt><dd><a class="num" href="{{ route('dashboard.halaqas.show', $halaqa->makeupOf) }}">{{ Bidi::ltr(Zone::show($halaqa->makeupOf->scheduled_at, $viewer)) }}</a></dd>
     @endif
     @if($notHeld)
       <dt>سبب إن الحلقة ماتعملتش</dt><dd>{{ $halaqa->not_held_reason?->label() ?? 'مش متحدد' }}</dd>
       <dt>حلقة التعويض</dt>
       <dd>
-        @if($makeup)<a class="num" href="{{ route('dashboard.halaqas.show', $makeup) }}">{{ Zone::show($makeup->scheduled_at, $viewer) }}</a> · {{ $makeup->status->label() }}
+        @if($makeup)<a class="num" href="{{ route('dashboard.halaqas.show', $makeup) }}">{{ Bidi::ltr(Zone::show($makeup->scheduled_at, $viewer)) }}</a> · {{ $makeup->status->label() }}
         @elseif($halaqa->not_held_reason?->givesMakeup())<span class="muted">ماتعملتش (بعد تاريخ نهاية المجلس، والأدمن المسؤول اتنبّه)</span>
         @else<span class="muted">مفيش</span>@endif
       </dd>
@@ -71,7 +72,7 @@
   <div class="card-head pad"><h2>السجل</h2></div>
   @forelse($logs as $log)
     <div class="h-row"><div class="grow"><b>{{ $log->action }}</b>
-      <small>{{ $log->actor?->name ?? 'النظام' }} · <span class="num">{{ Zone::show($log->created_at, $viewer) }}</span></small>
+      <small>{{ $log->actor?->name ?? 'النظام' }} · <span class="num">{{ Bidi::ltr(Zone::show($log->created_at, $viewer)) }}</span></small>
       <small dir="ltr" class="muted">{{ json_encode($log->before, JSON_UNESCAPED_UNICODE) }} → {{ json_encode($log->after, JSON_UNESCAPED_UNICODE) }}</small></div></div>
   @empty
     <p class="empty">مفيش سجل.</p>

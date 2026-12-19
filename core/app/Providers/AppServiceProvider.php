@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Support\ArabicDigitsValidator;
+use App\Support\FeminineAgreementValidator;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Arabic dates in the dashboard ("منذ دقيقتين", "١٦ ديسمبر")
         \Carbon\Carbon::setLocale(config('app.locale'));
-        // numbers inside lang/ar/validation.php messages as Arabic-Indic digits
-        Validator::resolver(fn ($translator, $data, $rules, $messages, $attributes) => new ArabicDigitsValidator($translator, $data, $rules, $messages, $attributes));
+        // lang/ar/validation.php messages: numbers as Arabic-Indic digits, and feminine fields get feminine wording
+        Validator::resolver(fn ($translator, $data, $rules, $messages, $attributes) => new FeminineAgreementValidator($translator, $data, $rules, $messages, $attributes));
     }
 }

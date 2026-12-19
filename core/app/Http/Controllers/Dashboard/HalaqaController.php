@@ -86,9 +86,12 @@ class HalaqaController extends Controller
         return $skipped ? $back->withErrors(['halaqa' => 'مااتعتمدش: '.implode(' | ', $skipped)]) : $back;
     }
 
-    public function record(Request $request, Halaqa $halaqa): View
+    public function record(Request $request, Halaqa $halaqa): View|RedirectResponse
     {
         Gate::authorize('manage', $halaqa);
+        if ($halaqa->isLocked()) {
+            return $this->lockedBack($halaqa);
+        }
         abort_if($halaqa->isApproved(), 403);
         abort_unless(in_array($halaqa->status, [HalaqaStatus::Scheduled, HalaqaStatus::Held, HalaqaStatus::NotHeld], true), 403);
 
@@ -103,8 +106,19 @@ class HalaqaController extends Controller
         ]);
     }
 
+    /** a halaqa inside a settled teacher account: the page it was refused from sends the admin to the halaqa with the reason, not a bare 403 */
+    private function lockedBack(Halaqa $halaqa): RedirectResponse
+    {
+        return redirect()->route('dashboard.halaqas.show', $halaqa)
+            ->withErrors(['halaqa' => 'الحلقة دي مقفولة لأنها دخلت حساب اتعتمد. أي تصحيح يبقى تسوية من حساب المعلم.']);
+    }
+
     public function storeRecord(RecordHalaqaRequest $request, Halaqa $halaqa, ReportHalaqa $report, RecordHalaqaByAdmin $record): RedirectResponse
     {
+        if ($halaqa->isLocked()) {
+            return $this->lockedBack($halaqa);
+        }
+
         $held = $request->boolean('held');
         $rows = $request->input('students', []);
 

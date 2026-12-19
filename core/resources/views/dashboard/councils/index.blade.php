@@ -27,8 +27,8 @@
         <td class="c-sub">{{ $c->teacher->name }} · {{ $c->type->label() }} · <span class="num">{{ $c->students_count }}</span> طالب</td>
         <td class="c-hide">{{ $c->type->label() }}</td>
         <td class="c-hide num">{{ $c->students_count }}</td>
-        <td class="c-hide num">{{ $c->next_at ? \App\Support\Zone::show($c->next_at, $viewer) : '—' }}</td>
-        <td class="c-end2 num">{{ $b ? $b->doneCount().' / '.$b->sessions_count : 'مفيش دفعة' }}</td>
+        <td class="c-hide num">{{ \App\Support\Bidi::ltr($c->next_at ? \App\Support\Zone::show($c->next_at, $viewer) : '—') }}</td>
+        <td class="c-end2 num">{{ \App\Support\Bidi::ltr($b ? $b->doneCount().' / '.$b->sessions_count : 'مفيش دفعة') }}</td>
         <td class="c-end">@include('dashboard.partials.status', ['status' => $c->status])</td>
       </tr>
     @empty

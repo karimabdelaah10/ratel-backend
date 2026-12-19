@@ -15,7 +15,7 @@
     <div class="card-head"><h2>{{ $halaqa->council->displayName() }}</h2></div>
     <dl class="kv">
       <dt>المعلم</dt><dd>{{ $halaqa->council->teacher->name }}</dd>
-      <dt>الحلقة</dt><dd class="num">{{ Zone::show($halaqa->scheduled_at, $viewer) }}</dd>
+      <dt>الحلقة</dt><dd class="num">{{ \App\Support\Bidi::ltr(Zone::show($halaqa->scheduled_at, $viewer)) }}</dd>
       <dt>المدة</dt><dd class="num">{{ $halaqa->duration_minutes }} دقيقة</dd>
     </dl>
     @if($reported)<p class="cn-notice warnish">التقرير ده قدّمه المعلم. أي تعديل بتعمله بيتسجل (مين، إمتى، قبل وبعد).</p>@endif

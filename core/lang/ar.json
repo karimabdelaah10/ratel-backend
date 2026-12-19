@@ -1,0 +1,5 @@
+{
+    "(and :count more error)": "(وفي خطأ تاني)",
+    "(and :count more errors)": "(وفي :count أخطاء تانية)",
+    "The given data was invalid.": "البيانات اللي اتبعتت مش صحيحة."
+}

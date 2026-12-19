@@ -9,7 +9,7 @@
     <div class="card-head"><h2>{{ $halaqa->council->displayName() }}</h2></div>
     <dl class="kv">
       <dt>المعلم</dt><dd>{{ $halaqa->council->teacher->name }}</dd>
-      <dt>الحلقة</dt><dd class="num">{{ \App\Support\Zone::show($halaqa->scheduled_at, $viewer) }}</dd>
+      <dt>الحلقة</dt><dd class="num">{{ \App\Support\Bidi::ltr(\App\Support\Zone::show($halaqa->scheduled_at, $viewer)) }}</dd>
       <dt>المدة</dt><dd class="num">{{ $halaqa->duration_minutes }} دقيقة</dd>
     </dl>
     <p class="muted small">الحلقة دي هتتسجل «ماتعملتش» بسبب المعلم وتتعتمد على طول باسمك: مش هتتحسب للمعلم ولا هتتخصم من الدفعة، وهتتجدول حلقة تعويضية بنفس المدة في آخر الدفعة. لو عايز ميعاد تاني اكتبه تحت.</p>

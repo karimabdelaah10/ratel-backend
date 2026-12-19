@@ -2,6 +2,7 @@
 @php
   use App\Support\TeacherAccount;
   use App\Support\Zone;
+  use App\Support\Bidi;
   use App\Enums\LedgerType;
   $money = fn ($a, $c = null) => TeacherAccount::money($a, $c ?? $currency);
   $canSettle = ! $mixed && $summary['balance'] > 0;
@@ -39,10 +40,10 @@
             <td class="c-main">
               @if($e->type === LedgerType::Adjustment)
                 <span class="pill st-postponed">تسوية</span> {{ $e->reason }}
-                @if($e->halaqa)<small class="muted num">· حلقة {{ Zone::show($e->halaqa->scheduled_at, $viewer) }}</small>@endif
+                @if($e->halaqa)<small class="muted num">· حلقة {{ Bidi::ltr(Zone::show($e->halaqa->scheduled_at, $viewer)) }}</small>@endif
                 <small class="muted">· {{ $e->creator?->name }}</small>
               @else
-                <span class="num">{{ $e->halaqa ? Zone::show($e->halaqa->scheduled_at, $viewer) : '—' }}</span>
+                <span class="num">{{ Bidi::ltr($e->halaqa ? Zone::show($e->halaqa->scheduled_at, $viewer) : '—') }}</span>
               @endif
             </td>
             <td class="c-hide">{{ $e->halaqa?->council?->displayName() ?? '—' }}</td>
@@ -64,9 +65,9 @@
           <div class="grow">
             <b class="num">{{ $money($s->amount, $s->currency) }}
               @if($s->isPaid())<span class="pill st-approved">اتصرف</span>@else<span class="pill st-postponed">مستحق للصرف</span>@endif</b>
-            <small>اتعتمد <span class="num">{{ Zone::show($s->settled_at, $viewer) }}</span> بواسطة {{ $s->settler?->name }} · <span class="num">{{ $s->entries_count }}</span> بند · <span class="num">{{ $s->hours() }}</span> ساعة</small>
+            <small>اتعتمد <span class="num">{{ Bidi::ltr(Zone::show($s->settled_at, $viewer)) }}</span> بواسطة {{ $s->settler?->name }} · <span class="num">{{ $s->entries_count }}</span> بند · <span class="num">{{ $s->hours() }}</span> ساعة</small>
             @if($s->notes)<small>{{ $s->notes }}</small>@endif
-            @if($s->isPaid())<small>اتصرف <span class="num">{{ Zone::show($s->paid_at, $viewer) }}</span> بواسطة {{ $s->payer?->name }} · {{ $s->payment_method }}@if($s->payment_reference) · <span class="num" dir="ltr">{{ $s->payment_reference }}</span>@endif</small>@endif
+            @if($s->isPaid())<small>اتصرف <span class="num">{{ Bidi::ltr(Zone::show($s->paid_at, $viewer)) }}</span> بواسطة {{ $s->payer?->name }} · {{ $s->payment_method }}@if($s->payment_reference) · <span class="num" dir="ltr">{{ $s->payment_reference }}</span>@endif</small>@endif
           </div>
           @unless($s->isPaid())
             <div class="h-actions"><button type="button" class="btn gold sm sheet-open" data-sheet-open="payout-{{ $s->id }}">تم الصرف</button></div>
@@ -108,7 +109,7 @@
         <label class="field"><span>السبب</span><textarea name="reason" rows="2" maxlength="1000" required>{{ old('reason') }}</textarea></label>
         <label class="field"><span>حلقة مرتبطة <small class="muted">(اختياري)</small></span>
           <select name="halaqa_id"><option value="">من غير</option>
-            @foreach($halaqas as $h)<option value="{{ $h->id }}" @selected((int) old('halaqa_id') === $h->id)>{{ Zone::show($h->scheduled_at, $viewer) }} · #{{ $h->id }}</option>@endforeach
+            @foreach($halaqas as $h)<option value="{{ $h->id }}" @selected((int) old('halaqa_id') === $h->id)>{{ Bidi::plain(Zone::show($h->scheduled_at, $viewer)) }} · #{{ $h->id }}</option>@endforeach
           </select></label>
         <button class="btn gold wide" @disabled(! $teacher->country_id)>إضافة التسوية</button>
       </form>

@@ -21,7 +21,7 @@
         <dt>توقيت المعلم</dt><dd dir="ltr" class="num">{{ Zone::of($council->teacher) }}</dd>
         <dt>اتعمل بواسطة</dt><dd>{{ $council->creator?->name ?? '—' }}</dd>
         <dt>الدفعة الحالية</dt>
-        <dd class="num">{{ $current ? $current->doneCount().' / '.$current->sessions_count.' (باقي '.$current->remaining().')' : 'مفيش دفعة مؤكدة' }}</dd>
+        <dd class="num">{{ \App\Support\Bidi::ltr($current ? $current->doneCount().' / '.$current->sessions_count.' (باقي '.$current->remaining().')' : 'مفيش دفعة مؤكدة') }}</dd>
       </dl>
     </section>
 
@@ -30,7 +30,7 @@
       @forelse($council->students as $s)
         <div class="row-link">
           <span class="grow"><b>{{ $s->name }}</b>
-            <small>{{ $s->pivot->billable_since ? 'بيتحاسب من '.Zone::show($s->pivot->billable_since, $viewer) : 'لسه ماحضرش حلقة' }}</small></span>
+            <small>@if($s->pivot->billable_since)بيتحاسب من {{ \App\Support\Bidi::ltr(Zone::show($s->pivot->billable_since, $viewer)) }}@else لسه ماحضرش حلقة @endif</small></span>
         </div>
       @empty
         <p class="empty">مفيش طلاب.</p>
@@ -93,7 +93,7 @@
             $waiting = $h->isReported() && ! $h->isFullyApproved() && in_array($h->status, [\App\Enums\HalaqaStatus::Held, \App\Enums\HalaqaStatus::NotHeld], true);
           @endphp
           <tr>
-            <td class="c-main num">{{ Zone::show($h->scheduled_at, $viewer) }}</td>
+            <td class="c-main num">{{ \App\Support\Bidi::ltr(Zone::show($h->scheduled_at, $viewer)) }}</td>
             <td class="c-sub num">{{ $h->duration_minutes }} دقيقة{{ $h->is_makeup ? ' · تعويضية' : '' }}{{ $h->rescheduled_from_id && ! $h->is_makeup ? ' · موعد جديد' : '' }}</td>
             <td class="c-hide num">{{ $h->batch_id ? '#'.$h->batch_id : '—' }}</td>
             <td class="c-end">@include('dashboard.partials.status', ['status' => $h->status])

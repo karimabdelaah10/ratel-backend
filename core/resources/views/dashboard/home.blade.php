@@ -24,7 +24,7 @@
       };
     @endphp
     <div class="attn-row">
-      <a class="grow" href="{{ $href }}"><b>{{ $al->subject }}</b><small>{{ $al->created_at->diffForHumans() }}</small></a>
+      <a class="grow" href="{{ $href }}"><b>{{ \App\Support\Bidi::ltr($al->subject) }}</b><small>{{ $al->created_at->diffForHumans() }}</small></a>
       <form method="post" action="{{ route('dashboard.alerts.read', $al) }}">@csrf<button class="btn ghost sm">تمام</button></form>
     </div>
   @endforeach
